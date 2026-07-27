@@ -5,43 +5,45 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "react-toastify";
 import { useToast } from "@/app/(platform)/_components/ToastProvider";
-import axios from "@/lib/api/axios";
 import { API } from "@/lib/api/endpoints";
+import axios from "@/lib/api/axios";
 
 interface Props {
   userType: "Admin" | "User";
   autoLogin?: boolean;
 }
 
-type ToastPayload = { title?: string; description?: string; tone?: string };
-type UserPayload = Record<string, unknown> & { role?: string };
-type AuthResponsePayload = {
-  success?: boolean;
-  token?: string;
-  message?: string;
-  data?: UserPayload | { user?: UserPayload };
-};
-
 export default function GoogleSignIn({ userType, autoLogin = true }: Props) {
   const router = useRouter();
   const { setIsAuthenticated, setUser } = useAuth();
-  let pushToast: (t: ToastPayload) => void | null = () => {};
+  let pushToast: (t: any) => void | null = () => {};
 
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const toastCtx = useToast() as { pushToast?: (t: ToastPayload) => void };
-    if (toastCtx.pushToast) {
-      pushToast = toastCtx.pushToast;
+  // utility to decode a base64url JWT payload
+  function parseJwt(token: string): Record<string, any> {
+    try {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split('')
+          .map(function (c) {
+            return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+          })
+          .join('')
+      );
+      return JSON.parse(jsonPayload);
+    } catch (e) {
+      return {};
     }
-  } catch {
+  }
+  try {
+    // @ts-ignore
+    const toastCtx = useToast();
+    pushToast = toastCtx.pushToast;
+  } catch (e) {
     // fallback: use react-toastify if available
-    pushToast = (t: ToastPayload) => {
-      try {
-        toast(t.title || t.description || "");
-      } catch {
-        return null;
-      }
-      return null;
+    pushToast = (t: any) => {
+      try { toast(t.title || t.description || ''); } catch (e) {}
     };
   }
   const [gsiStatus, setGsiStatus] = React.useState<string>("loading");
@@ -67,89 +69,97 @@ export default function GoogleSignIn({ userType, autoLogin = true }: Props) {
       if (!googleObj || !clientId) return;
 
       try {
-        const googleAccounts = googleObj.accounts as { id: { initialize: (config: { client_id: string; callback: (response: { credential?: string } | null) => void }) => void; renderButton: (container: HTMLElement, options: { theme: string; size: string }) => void } };
-        googleAccounts.id.initialize({
+        // @ts-ignore
+        googleObj.accounts.id.initialize({
           client_id: clientId,
-          callback: (response: { credential?: string } | null) => {
+          callback: (response: any) => {
             if (!response?.credential) return;
-
             (async () => {
               try {
-                const payloadBody: Record<string, string | boolean> = {
-                  idToken: response.credential || "",
-                  action: autoLogin ? 'login' : 'register',
-                };
+                // always send an explicit action so the server can differentiate
+                // between login (existing account only) and register (create new user).
+              const payloadBody: Record<string, any> = {
+                idToken: response.credential,
+                action: autoLogin ? 'login' : 'register',
+              };
 
-                const result = await axios.post(API.AUTH.GOOGLE, payloadBody);
-                const data = result.data as AuthResponsePayload;
+                const r = await axios.post(`/api/auth/google`, payloadBody);
+                const data = r.data;
 
-                if (!data?.success) {
-                  try { pushToast({ title: data?.message || 'Request failed', tone: 'error' }); } catch (_) {}
-                  return;
-                }
+                if (data?.success) {
+                  // Normalize user object from server
+                  const user = data.data?.user ?? data.data;
 
-                const userPayload = data.data && typeof data.data === 'object' && 'user' in data.data ? data.data.user : data.data;
-                const user = userPayload as UserPayload | undefined;
-
-                if (!autoLogin) {
-                  try { pushToast({ title: 'Account created', description: 'Please login.', tone: 'success' }); } catch (e) {}
-                  const loginPath = userType === 'Admin' ? '/admin_login' : '/login';
-                  try { (router.push as any)(loginPath); } catch (e) { try { window.location.href = loginPath; } catch (_) {} }
-                  return;
-                }
-
-                if (typeof data.token === 'string' && data.token) {
-                  try { localStorage.setItem("auth_token", data.token); } catch (e) {}
-                }
-                if (user) {
-                  try { localStorage.setItem("user_data", JSON.stringify(user)); } catch (e) {}
-                  setUser && setUser(user);
-                }
-
-                try {
-                  if (typeof document !== 'undefined' && typeof data.token === 'string' && data.token) {
-                    const maxAge = 60 * 60 * 24 * 30; // 30 days
-                    document.cookie = `auth_token=${encodeURIComponent(data.token)}; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
+                  // Registration flow: if component was rendered on the register page
+                  // (autoLogin === false) we should NOT auto-login the user even
+                  // if the server returned a token. Instead prompt to login.
+                  if (!autoLogin) {
+                    try { pushToast({ title: 'Account created', description: 'Please login.', tone: 'success' }); } catch (e) {}
+                    const loginPath = userType === 'Admin' ? '/admin_login' : '/login';
+                    try { (router.push as any)(loginPath); } catch (e) { try { window.location.href = loginPath; } catch (_) {} }
+                    return;
                   }
-                  if (typeof document !== 'undefined' && user) {
-                    const ud = encodeURIComponent(JSON.stringify(user));
-                    const maxAge = 60 * 60 * 24 * 30;
-                    document.cookie = `user_data=${ud}; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
+
+                  // Login flow: persist token and user, then set auth state
+                  if (data.token) {
+                    try { localStorage.setItem("auth_token", data.token); } catch(e){}
                   }
-                } catch (e) {
-                  console.error('Could not set cookies in client', e);
-                }
+                  if (user) {
+                    try { localStorage.setItem("user_data", JSON.stringify(user)); } catch(e){}
+                    setUser && setUser(user);
+                  }
 
-                setIsAuthenticated && setIsAuthenticated(true);
-                const userRole = user?.role?.toLowerCase();
-                let redirectPath = "/profile";
-                if (userRole === "admin") redirectPath = "/admin/dashboard";
-
-                try {
-                  const pushResult = (router.push as any)(redirectPath);
-                  const pushPromise = pushResult && typeof pushResult.then === 'function'
-                    ? pushResult
-                    : Promise.resolve(pushResult);
-
-                  let navigated = false;
                   try {
-                    await Promise.race([
-                      pushPromise,
-                      new Promise((res) => setTimeout(res, 600)),
-                    ]);
-                    navigated = window.location.pathname === redirectPath;
+                    if (typeof document !== 'undefined' && data.token) {
+                      const maxAge = 60 * 60 * 24 * 30; // 30 days
+                      document.cookie = `auth_token=${encodeURIComponent(data.token)}; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
+                    }
+                    if (typeof document !== 'undefined' && user) {
+                      const ud = encodeURIComponent(JSON.stringify(user));
+                      const maxAge = 60 * 60 * 24 * 30;
+                      document.cookie = `user_data=${ud}; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
+                    }
+                    // cookies set for client-side checks
                   } catch (e) {
-                    console.error('router.push promise rejected', e);
+                    console.error('Could not set cookies in client', e);
                   }
-
-                  if (!navigated) {
-                    window.location.href = redirectPath;
-                  }
-                } catch (e) {
-                  console.error('Redirect failed', e);
+                  setIsAuthenticated && setIsAuthenticated(true);
+                  const userRole = user?.role?.toLowerCase();
+                  let redirectPath = "/profile";
+                  if (userRole === "admin") redirectPath = "/admin/dashboard";
                   try {
-                    window.location.href = redirectPath;
-                  } catch (_) {}
+                    // attempt client-side navigation
+                    const pushResult = (router.push as any)(redirectPath);
+                    // Normalize to a promise for awaiting if possible
+                    const pushPromise = pushResult && typeof pushResult.then === 'function'
+                      ? pushResult
+                      : Promise.resolve(pushResult);
+
+                    // Wait briefly for router to perform navigation
+                    let navigated = false;
+                    try {
+                      await Promise.race([
+                        pushPromise,
+                        new Promise((res) => setTimeout(res, 600)),
+                      ]);
+                      // check location after attempt
+                      navigated = window.location.pathname === redirectPath;
+                    } catch (e) {
+                      console.error('router.push promise rejected', e);
+                    }
+
+                    if (!navigated) {
+                      // fallback to full redirect
+                      window.location.href = redirectPath;
+                    }
+                  } catch (e) {
+                    console.error('Redirect failed', e);
+                    try {
+                      window.location.href = redirectPath;
+                    } catch (_) {}
+                  }
+                } else {
+                  try { pushToast({ title: data?.message || 'Google sign-in failed', tone: 'error' }); } catch (e) { }
                 }
               } catch (err) {
                 console.error("Google sign-in request failed", err);

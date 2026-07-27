@@ -6,6 +6,12 @@ export const verifyCaptcha = async (req: Request, res: Response, next: NextFunct
   try {
     const { captchaToken } = req.body;
     
+    // Allow disabling captcha via env for quick local/Postman testing
+    if (process.env.DISABLE_CAPTCHA === 'true') {
+      console.warn('Captcha validation disabled via DISABLE_CAPTCHA env var');
+      return next();
+    }
+
     // In test environment, skip captcha validation if not provided
     if (process.env.NODE_ENV === 'test') {
       return next();
@@ -18,7 +24,7 @@ export const verifyCaptcha = async (req: Request, res: Response, next: NextFunct
     const secretKey = process.env.RECAPTCHA_SECRET_KEY;
     if (!secretKey) {
       console.error('RECAPTCHA_SECRET_KEY is not defined in environment variables');
-      throw new HttpError(500, 'CAPTCHA verification is not configured on this server');
+      throw new HttpError(500, 'CAPTCHA service is misconfigured. Please contact support.');
     }
 
     const verifyUrl = `https://www.google.com/recaptcha/api/siteverify?secret=${secretKey}&response=${captchaToken}`;
