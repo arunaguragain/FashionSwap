@@ -6,6 +6,12 @@ export const verifyCaptcha = async (req: Request, res: Response, next: NextFunct
   try {
     const { captchaToken } = req.body;
     
+    // Allow disabling captcha via env for quick local/Postman testing
+    if (process.env.DISABLE_CAPTCHA === 'true') {
+      console.warn('Captcha validation disabled via DISABLE_CAPTCHA env var');
+      return next();
+    }
+
     // In test environment, skip captcha validation if not provided
     if (process.env.NODE_ENV === 'test') {
       return next();

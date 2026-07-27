@@ -175,3 +175,15 @@
 {"timestamp":"2026-07-20T16:04:04.353Z","userId":"6a5e46bdb15594e3f1da42c0","event":"LOGIN_SUCCESS","ip":"127.0.0.1"}
 {"timestamp":"2026-07-20T16:31:23.398Z","userId":"6a58f5be4b2d9e38b26b713a","event":"LOGIN_SUCCESS","ip":"127.0.0.1"}
 {"timestamp":"2026-07-20T16:32:29.303Z","userId":"6a58f5be4b2d9e38b26b713a","event":"LISTING_UPDATED","meta":{"listingId":"6a5905678b4306ac40df7575"}}
+{"timestamp":"2026-07-22T12:17:43.662Z","userId":"6a58f5be4b2d9e38b26b713a","event":"LOGIN_SUCCESS","ip":"127.0.0.1"}
+{"timestamp":"2026-07-22T12:19:42.015Z","userId":"6a58f5be4b2d9e38b26b713a","event":"LOGIN_SUCCESS","ip":"127.0.0.1"}
+{"timestamp":"2026-07-22T12:19:47.068Z","userId":"6a58f5be4b2d9e38b26b713a","event":"LOGIN_SUCCESS","ip":"127.0.0.1"}
+{"timestamp":"2026-07-22T12:20:12.569Z","userId":"6a58f5be4b2d9e38b26b713a","event":"LOGIN_SUCCESS","ip":"127.0.0.1"}
+{"timestamp":"2026-07-22T12:24:42.838Z","userId":"6a58f5be4b2d9e38b26b713a","event":"LOGIN_SUCCESS","ip":"127.0.0.1"}
+{"timestamp":"2026-07-22T12:40:26.234Z","userId":"6a58f5be4b2d9e38b26b713a","event":"LOGIN_SUCCESS","ip":"127.0.0.1"}
+{"timestamp":"2026-07-22T13:53:37.485Z","userId":"6a58f5be4b2d9e38b26b713a","event":"LOGIN_SUCCESS","ip":"127.0.0.1"}
+{"timestamp":"2026-07-22T13:56:38.680Z","userId":"6a58f5be4b2d9e38b26b713a","event":"LISTING_CREATED","meta":{"listingId":"6a60cc165b397293246fe478","title":"Vintage Denim Jacket"}}
+{"timestamp":"2026-07-22T13:57:47.037Z","userId":"6a58f5be4b2d9e38b26b713a","event":"LISTING_UPDATED","meta":{"listingId":"6a60cc165b397293246fe478"}}
+{"timestamp":"2026-07-22T14:00:09.643Z","userId":"6a58f5be4b2d9e38b26b713a","event":"LISTING_UPDATED","meta":{"listingId":"6a60cc165b397293246fe478"}}
+{"timestamp":"2026-07-22T15:53:33.888Z","event":"LOGIN_FAILED","ip":"127.0.0.1","meta":{"email":"testuser@gmail.com","reason":"user_not_found"}}
+{"timestamp":"2026-07-23T02:41:53.201Z","event":"LOGIN_FAILED","ip":"127.0.0.1","meta":{"email":"testuser@gmail.com","reason":"user_not_found"}}
