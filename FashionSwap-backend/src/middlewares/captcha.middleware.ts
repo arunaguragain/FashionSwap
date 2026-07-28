@@ -4,7 +4,7 @@ import { HttpError } from './errorHandler.middleware';
 
 export const verifyCaptcha = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { captchaToken } = req.body;
+    const { captchaToken } = req.body || {};
     
     // Allow disabling captcha via env for quick local/Postman testing
     if (process.env.DISABLE_CAPTCHA === 'true') {

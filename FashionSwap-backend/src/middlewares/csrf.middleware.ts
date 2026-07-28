@@ -33,7 +33,7 @@ export const validateCSRFToken = (req: Request, res: Response, next: NextFunctio
 
   const authHeader = req.get('authorization');
   const isLoginOrRegister = req.path === '/api/auth/login' || req.path === '/api/auth/register';
-  const isOtherAuthRoute = (req.path === '/api/auth' || req.path.startsWith('/api/auth/')) && !isLoginOrRegister;
+  const isOtherAuthRoute = (req.path === '/api/auth' || req.path.startsWith('/api/auth/')) && !isLoginOrRegister && req.path !== '/api/auth/google';
   const hasAuthCookie = !!req.cookies?.auth_token;
 
   // Skip CSRF for auth routes (EXCEPT login/register), Bearer token auth, or cookie-based auth

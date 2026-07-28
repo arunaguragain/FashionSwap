@@ -187,3 +187,9 @@
 {"timestamp":"2026-07-22T14:00:09.643Z","userId":"6a58f5be4b2d9e38b26b713a","event":"LISTING_UPDATED","meta":{"listingId":"6a60cc165b397293246fe478"}}
 {"timestamp":"2026-07-22T15:53:33.888Z","event":"LOGIN_FAILED","ip":"127.0.0.1","meta":{"email":"testuser@gmail.com","reason":"user_not_found"}}
 {"timestamp":"2026-07-23T02:41:53.201Z","event":"LOGIN_FAILED","ip":"127.0.0.1","meta":{"email":"testuser@gmail.com","reason":"user_not_found"}}
+{"timestamp":"2026-07-27T16:02:22.214Z","userId":"6a58f5be4b2d9e38b26b713a","event":"LOGIN_SUCCESS","ip":"127.0.0.1"}
+{"timestamp":"2026-07-27T16:22:56.593Z","userId":"6a58f5be4b2d9e38b26b713a","event":"LOGIN_SUCCESS","ip":"127.0.0.1"}
+{"timestamp":"2026-07-27T16:23:00.929Z","userId":"6a58f5be4b2d9e38b26b713a","event":"LISTING_UPDATED","meta":{"listingId":"6a60cc165b397293246fe478"}}
+{"timestamp":"2026-07-27T16:24:53.842Z","userId":"6a58f5be4b2d9e38b26b713a","event":"LISTING_UPDATED","meta":{"listingId":"6a60cc165b397293246fe478"}}
+{"timestamp":"2026-07-27T16:29:57.959Z","userId":"6a58f5be4b2d9e38b26b713a","event":"LOGIN_SUCCESS","ip":"127.0.0.1"}
+{"timestamp":"2026-07-27T18:11:03.327Z","userId":"6a58f5be4b2d9e38b26b713a","event":"LOGIN_SUCCESS","ip":"127.0.0.1"}
