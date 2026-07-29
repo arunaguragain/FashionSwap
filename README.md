@@ -13,8 +13,6 @@ FashionSwap is a full-stack marketplace application with separate backend and fr
 
 ```bash
 cd FashionSwap-backend
-npm ci
-npm run lint
 npm run build
 npm test -- --runInBand
 ```
@@ -25,7 +23,6 @@ The backend uses MongoDB. For local development, run MongoDB before starting the
 
 ```bash
 cd FashionSwap-frontend
-npm ci
 npm run dev
 ```
 
